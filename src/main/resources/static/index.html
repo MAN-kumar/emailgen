@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Template Generator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Email Template Generator</h1>
+    <p class="subtitle">Generate a short email template using the emailgen API.</p>
+
+    <form id="draftForm">
+      <div class="field">
+        <label for="purposeInput">Purpose</label>
+        <input id="purposeInput" type="text" placeholder="e.g. Follow up on internship application">
+      </div>
+
+      <div class="field">
+        <label for="recipientInput">Recipient Name</label>
+        <input id="recipientInput" type="text" placeholder="e.g. Hiring Manager">
+      </div>
+
+      <div class="field">
+        <label for="toneInput">Tone</label>
+        <input id="toneInput" type="text" placeholder="e.g. professional, friendly, formal">
+      </div>
+
+      <button id="submitBtn" type="submit">Generate Email</button>
+    </form>
+
+    <p id="statusMsg" class="status hidden"></p>
+    <div id="errorBox" class="error hidden"></div>
+
+    <div id="resultBox" class="result hidden">
+      <div class="result-header">
+        <h2>Generated Email</h2>
+        <button id="copyBtn" type="button" class="copy-btn">Copy</button>
+      </div>
+
+      <div class="output-block">
+        <span class="label">Subject</span>
+        <p id="subjectOut"></p>
+      </div>
+
+      <div class="output-block">
+        <span class="label">Body</span>
+        <p id="bodyOut" class="email-body"></p>
+      </div>
+
+      <p id="timeOut" class="meta"></p>
+    </div>
+  </div>
+
+  <script>
+    const draftForm = document.getElementById("draftForm");
+    const purposeInput = document.getElementById("purposeInput");
+    const recipientInput = document.getElementById("recipientInput");
+    const toneInput = document.getElementById("toneInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const errorBox = document.getElementById("errorBox");
+    const resultBox = document.getElementById("resultBox");
+    const subjectOut = document.getElementById("subjectOut");
+    const bodyOut = document.getElementById("bodyOut");
+    const timeOut = document.getElementById("timeOut");
+    const copyBtn = document.getElementById("copyBtn");
+
+    let waitTimer = null;
+
+    draftForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      errorBox.classList.add("hidden");
+      errorBox.textContent = "";
+      resultBox.classList.add("hidden");
+
+      const payload = {
+        purpose: purposeInput.value.trim(),
+        recipient_name: recipientInput.value.trim(),
+        tone: toneInput.value.trim()
+      };
+
+      let seconds = 0;
+      submitBtn.disabled = true;
+      statusMsg.classList.remove("hidden");
+      statusMsg.textContent = "Generating email... (0s)";
+      waitTimer = setInterval(function () {
+        seconds += 1;
+        statusMsg.textContent = "Generating email... (" + seconds + "s)";
+      }, 1000);
+
+      try {
+        const res = await fetch("/api/emails/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const rawText = await res.text();
+        let data = {};
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch (parseErr) {
+          data = {};
+        }
+
+        if (!res.ok) {
+          errorBox.textContent = data.error || ("Request failed with status " + res.status);
+          errorBox.classList.remove("hidden");
+          return;
+        }
+
+        subjectOut.textContent = data.subject || "";
+        bodyOut.textContent = data.body || "";
+        timeOut.textContent = data.responseTimeMs != null
+          ? "Response time: " + data.responseTimeMs + " ms (" + (data.responseTimeMs / 1000).toFixed(1) + " s)"
+          : "";
+        copyBtn.textContent = "Copy";
+        resultBox.classList.remove("hidden");
+      } catch (err) {
+        errorBox.textContent = "Could not reach the server. Make sure emailgen is running on port 8081.";
+        errorBox.classList.remove("hidden");
+      } finally {
+        clearInterval(waitTimer);
+        waitTimer = null;
+        statusMsg.classList.add("hidden");
+        submitBtn.disabled = false;
+      }
+    });
+
+    copyBtn.addEventListener("click", async function () {
+      const fullText = "Subject: " + subjectOut.textContent + "\n\n" + bodyOut.textContent;
+      try {
+        await navigator.clipboard.writeText(fullText);
+        copyBtn.textContent = "Copied";
+        setTimeout(function () {
+          copyBtn.textContent = "Copy";
+        }, 1500);
+      } catch (err) {
+        copyBtn.textContent = "Failed";
+      }
+    });
+  </script>
+</body>
+</html>
