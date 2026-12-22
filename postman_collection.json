@@ -1,0 +1,220 @@
+{
+  "info": {
+    "name": "emailgen - AI Email Template Generator",
+    "description": "Postman collection for testing POST /api/emails/generate on port 8081 (including 200 OK generation and 400 Bad Request validation examples). Because gemini-helium calls took about 37-71 seconds in local tests, increase Postman's request timeout (e.g., 90000 ms or higher) in Settings > General.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Generate Email Template (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response includes subject, body, and responseTimeMs\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"subject\");",
+              "    pm.expect(jsonData).to.have.property(\"body\");",
+              "    pm.expect(jsonData).to.have.property(\"responseTimeMs\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"purpose\": \"Follow up on internship application\",\n  \"recipient_name\": \"Hiring Manager\",\n  \"tone\": \"professional\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/emails/generate",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "emails",
+            "generate"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK - Sample Generated Email",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"purpose\": \"Follow up on internship application\",\n  \"recipient_name\": \"Hiring Manager\",\n  \"tone\": \"professional\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/emails/generate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "emails",
+                "generate"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 22 Dec 2026 11:25:25 GMT"
+            }
+          ],
+          "body": "{\"subject\":\"Follow-up on Internship Application\",\"body\":\"Dear Hiring Manager,\\n\\nI hope this message finds you well. I am writing to follow up on my recent internship application. I remain very enthusiastic about the opportunity to contribute to your team and learn from your organization.\\n\\nPlease let me know if you need any additional information or if there are updates regarding the hiring process. Thank you for your time and consideration.\\n\\nBest regards,\\n[Your Name]\",\"responseTimeMs\":71004}"
+        }
+      ]
+    },
+    {
+      "name": "Missing Tone Validation (400 Bad Request)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Validation error message returned\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.error).to.eql(\"tone is required\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"purpose\": \"Follow up on internship application\",\n  \"recipient_name\": \"Hiring Manager\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/emails/generate",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "emails",
+            "generate"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "400 Bad Request - Missing tone",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"purpose\": \"Follow up on internship application\",\n  \"recipient_name\": \"Hiring Manager\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/emails/generate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "emails",
+                "generate"
+              ]
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            },
+            {
+              "key": "Date",
+              "value": "Tue, 22 Dec 2026 11:23:30 GMT"
+            }
+          ],
+          "body": "{\"error\":\"tone is required\"}"
+        }
+      ]
+    }
+  ]
+}
